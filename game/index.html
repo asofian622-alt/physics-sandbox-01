@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topple Tower — Physics Sandbox</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0e1420; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 480px; margin: 0 auto; overflow: hidden;
+    background: #8ec9ee; font-family: "Trebuchet MS", Verdana, sans-serif; }
+  #cv { position: absolute; inset: 0; width: 1280px; height: 480px; display: block; touch-action: none; }
+  .bar { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 5px;
+    padding: 6px 7px; box-sizing: border-box; z-index: 5; }
+  #topbar { top: 0; background: rgba(14, 20, 32, 0.82); color: #fff; }
+  #topbar .logo { font-weight: 900; font-size: 17px; letter-spacing: 1px; color: #ffd23e;
+    text-shadow: 0 2px 0 rgba(0,0,0,.45); margin-right: 4px; white-space: nowrap; }
+  #topbar .logo span { color: #7dd8ff; }
+  .tbtn { border: 2px solid rgba(255,255,255,.25); background: #26314a; color: #eef3ff;
+    border-radius: 7px; padding: 5px 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit; white-space: nowrap; }
+  .tbtn:hover { background: #35446a; }
+  .tbtn.active { background: #ffd23e; color: #1a2436; border-color: #fff2b0; }
+  .tbtn.danger.active { background: #ff5d5d; color: #fff; border-color: #ffb0b0; }
+  .sep { width: 2px; height: 24px; background: rgba(255,255,255,.22); margin: 0 1px; }
+  .hud { margin-left: auto; display: flex; gap: 8px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .hud b { color: #ffd23e; }
+  #bottombar { bottom: 0; background: rgba(14, 20, 32, 0.72); color: #cfe0ff; font-size: 12px;
+    justify-content: center; pointer-events: none; }
+  #bottombar b { color: #ffd23e; }
+  #banner { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    font-size: 44px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.4);
+    background: rgba(14, 20, 32, 0.55); padding: 10px 28px; border-radius: 14px; z-index: 6;
+    display: none; letter-spacing: 1px; white-space: nowrap; }
+  #banner small { display: block; font-size: 18px; color: #ffd23e; text-align: center; letter-spacing: 0; }
+  #errlog { position: absolute; left: 0; bottom: 26px; z-index: 9; color: #f66; font-size: 11px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="480" aria-label="Topple Tower physics sandbox: build a tower, then knock it down"></canvas>
+  <div id="topbar" class="bar">
+    <div class="logo">TOPPLE <span>TOWER</span></div>
+    <button class="tbtn tool active" data-tool="ball" title="Drop a bouncy ball (B)">&#9679; Ball</button>
+    <button class="tbtn tool" data-tool="box" title="Drop a wooden box (X)">&#9632; Box</button>
+    <button class="tbtn tool" data-tool="plank" title="Drop a long plank (P)">&#9644; Plank</button>
+    <button class="tbtn tool" data-tool="wheel" title="Drop a rolling wheel (W)">&#9678; Wheel</button>
+    <button class="tbtn tool" data-tool="pin" title="Place a fixed pin (N)">&#9670; Pin</button>
+    <button class="tbtn tool" data-tool="wreck" title="Hang a wrecking ball from a crane (R)">&#9874; Wreck</button>
+    <button class="tbtn tool" data-tool="bomb" title="Detonate a bomb (O)">&#128163; Bomb</button>
+    <button class="tbtn tool danger" data-tool="erase" title="Erase a piece (E)">&#10005; Erase</button>
+    <button class="tbtn tool" data-tool="grab" title="Grab and drag pieces (G)">&#9995; Grab</button>
+    <div class="sep"></div>
+    <button class="tbtn" id="gravBtn" title="Flip gravity">&#8597; Gravity</button>
+    <button class="tbtn" id="windBtn" title="Cycle wind: off, left, right">&#127788; Wind: Off</button>
+    <button class="tbtn" id="pauseBtn" title="Pause / resume (Space)">&#10074;&#10074; Pause</button>
+    <button class="tbtn" id="resetBtn" title="Rebuild the starter tower">Reset</button>
+    <button class="tbtn" id="clearBtn" title="Remove every spawned piece">Clear</button>
+    <div class="hud"><span>Score <b id="score">0</b></span><span>Top <b id="toppled">0</b></span><span>Pcs <b id="pieces">0</b></span></div>
+  </div>
+  <div id="banner"></div>
+  <div id="bottombar" class="bar"><span>Build a tower on the platform, then knock it down! Click to place &middot; drag to rain pieces &middot; a block that falls off the platform scores <b>+10</b> &middot; keys: <b>B</b> ball <b>X</b> box <b>P</b> plank <b>W</b> wheel <b>R</b> wreck <b>O</b> bomb <b>G</b> grab <b>Space</b> pause</span></div>
+  <p id="errlog"></p>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script src="./vendor/matter.min.js"></script>
+<script src="./src/rng.js"></script>
+<script src="./src/config.js"></script>
+<script src="./src/world.js"></script>
+<script src="./src/render.js"></script>
+<script src="./src/tools.js"></script>
+<script src="./src/shots.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
